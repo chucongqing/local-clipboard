@@ -19,7 +19,7 @@ Key characteristics:
 
 ## Technology stack
 
-- **Language:** Go 1.25 (module `local-clipboard`).
+- **Language:** Go 1.26 (module `local-clipboard`).
 - **Frontend:** Plain HTML5, CSS3, and vanilla JavaScript (no build step, no framework).
 - **WebSocket:** `github.com/gorilla/websocket`.
 - **QR code generation:** `github.com/skip2/go-qrcode` and `github.com/mdp/qrterminal/v3` (terminal QR).
