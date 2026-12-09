@@ -208,6 +208,7 @@ This is important behind reverse proxies or Docker, where NAT would otherwise ma
 - Filters echoed own messages using an `ownMessageIds` Set keyed by message ID.
 - Multi-file attachment via `<input type="file" multiple>`, drag-and-drop, and Ctrl+V paste (images and files from the clipboard); selected files render as chips below the textarea.
 - `dir="auto"` on message text and textarea for automatic RTL/LTR handling.
+- `http://` / `https://` links in message text are rendered as safe DOM anchors that open in a new tab (`target="_blank"` + `rel="noopener noreferrer"`). Message text must never be rendered with `innerHTML`.
 - Room-aware API URLs: the frontend computes `apiBase` from the path (`/r/{roomID}` or empty for the default room) and uses it for WebSocket, upload, file download, clear, interval, pause, and QR endpoints.
 - Displays the current room name when visiting `/r/{roomID}`.
 - Header action buttons: "New Private Room" creates a UUID-backed isolated room and navigates to it; "Copy Room URL" copies the current page URL to the clipboard.

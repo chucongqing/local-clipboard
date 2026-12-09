@@ -190,6 +190,18 @@ h1 {
   line-height: 1.5;
 }
 
+.message-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+}
+
+.message-text a:hover {
+  text-decoration-thickness: 2px;
+}
+
 .message-file {
   display: flex;
   align-items: center;

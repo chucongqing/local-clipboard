@@ -136,6 +136,71 @@ function escapeHTML(str) {
   return div.innerHTML;
 }
 
+// Match http/https URLs, stopping at whitespace, HTML-ish characters, quotes,
+// and CJK/full-width characters so trailing CJK text is not swallowed.
+const URL_PATTERN = /https?:\/\/[^\s<>"'`\u2018-\u201d\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]+/gi;
+
+function trimUrlTrailing(rawUrl) {
+  let url = rawUrl;
+  const trailingPunctuation = /[.,;:!?、，。；：！？…]+$/;
+  const bracketPairs = { ')': '(', ']': '[', '}': '{' };
+
+  // Strip repeatedly so "https://example.com/a.)" loses both ")" and ".".
+  while (url) {
+    const withoutPunctuation = url.replace(trailingPunctuation, '');
+    if (withoutPunctuation !== url) {
+      url = withoutPunctuation;
+      continue;
+    }
+
+    const lastChar = url[url.length - 1];
+    const opening = bracketPairs[lastChar];
+    if (!opening) break;
+
+    const opens = url.split(opening).length - 1;
+    const closes = url.split(lastChar).length - 1;
+    if (closes <= opens) break;
+
+    url = url.slice(0, -1);
+  }
+
+  return url;
+}
+
+function appendLinkifiedText(container, text) {
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(URL_PATTERN)) {
+    const url = trimUrlTrailing(match[0]);
+    if (!url) continue;
+
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(url);
+    } catch {
+      continue;
+    }
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') continue;
+
+    if (match.index > lastIndex) {
+      container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+
+    const link = document.createElement('a');
+    link.href = parsedUrl.href;
+    link.textContent = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    container.appendChild(link);
+
+    lastIndex = match.index + url.length;
+  }
+
+  if (lastIndex < text.length) {
+    container.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+}
+
 function addMessage(text, file, isOwn, messageId, senderIp, senderName) {
   const emptyState = messagesDiv.querySelector('.empty-state');
   if (emptyState) {
@@ -173,7 +238,7 @@ function addMessage(text, file, isOwn, messageId, senderIp, senderName) {
     const textDiv = document.createElement('div');
     textDiv.className = 'message-text';
     textDiv.dir = 'auto';
-    textDiv.textContent = text;
+    appendLinkifiedText(textDiv, text);
     messageDiv.appendChild(textDiv);
   }
 
